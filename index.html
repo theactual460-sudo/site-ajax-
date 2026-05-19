@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CryptoNova — Trading Platform</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">⬡ CryptoNova</div>
+  <ul class="nav-links">
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#market">Piața</a></li>
+    <li><a href="#trade">Tranzacții</a></li>
+    <li><a href="#news">Știri</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="live-dot"></span>
+    <span id="server-time" class="server-time">--:--:--</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-content">
+    <p class="hero-tag">Platforma #1 de trading cripto</p>
+    <h1>Tranzacționează.<br/><span class="accent">Câștigă.</span> Repetă.</h1>
+    <p class="hero-sub">Date în timp real, portofoliu live, știri actualizate — totul printr-un singur dashboard.</p>
+    <button class="btn-primary" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">
+      Accesează Dashboard →
+    </button>
+  </div>
+  <div class="hero-ticker" id="hero-ticker">
+    <span class="ticker-loading">Se încarcă cotațiile...</span>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="section dashboard">
+  <h2 class="section-title">Dashboard Live</h2>
+
+  <!-- Portfolio Cards -->
+  <div class="portfolio-cards" id="portfolio-cards">
+    <div class="p-card">
+      <div class="p-label">Portofoliu Total</div>
+      <div class="p-value" id="total-portfolio">$0.00</div>
+      <div class="p-change positive" id="portfolio-change">+0.00%</div>
+    </div>
+    <div class="p-card">
+      <div class="p-label">Profit / Pierdere (24h)</div>
+      <div class="p-value" id="pnl-value">$0.00</div>
+      <div class="p-sub" id="pnl-sub">Ultima actualizare: —</div>
+    </div>
+    <div class="p-card">
+      <div class="p-label">Tranzacții Deschise</div>
+      <div class="p-value" id="open-trades">0</div>
+      <div class="p-sub">Monede active</div>
+    </div>
+  </div>
+
+  <!-- Market Table -->
+  <div id="market" class="market-section">
+    <div class="market-header">
+      <h3>Piața Cripto</h3>
+      <div class="market-controls">
+        <input type="text" id="search-coin" placeholder="Caută monedă..." class="search-input" oninput="filterCoins()" />
+        <button class="btn-refresh" id="refresh-btn" onclick="fetchMarketData()">⟳ Reîncarcă</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="market-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Monedă</th>
+            <th>Preț (USD)</th>
+            <th>24h %</th>
+            <th>Market Cap</th>
+            <th>Volum (24h)</th>
+            <th>Acțiune</th>
+          </tr>
+        </thead>
+        <tbody id="market-tbody">
+          <tr><td colspan="7" class="loading-cell">Se încarcă datele de piață...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- TRANZACȚII -->
+<section id="trade" class="section trade-section">
+  <h2 class="section-title">Plasează Tranzacție</h2>
+  <div class="trade-grid">
+
+    <!-- Form -->
+    <div class="trade-form-card">
+      <div class="trade-tabs">
+        <button class="trade-tab active" id="tab-buy" onclick="switchTab('buy')">Cumpără</button>
+        <button class="trade-tab" id="tab-sell" onclick="switchTab('sell')">Vinde</button>
+      </div>
+      <div class="form-group">
+        <label>Monedă</label>
+        <select id="trade-coin" onchange="updateTradePrice()">
+          <option value="">— Selectează —</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Preț curent (USD)</label>
+        <input type="text" id="trade-price" readonly placeholder="—" class="readonly-input"/>
+      </div>
+      <div class="form-group">
+        <label>Cantitate</label>
+        <input type="number" id="trade-qty" placeholder="0.00" min="0" step="0.0001" oninput="calcTotal()" />
+      </div>
+      <div class="form-group">
+        <label>Total estimat (USD)</label>
+        <input type="text" id="trade-total" readonly placeholder="$0.00" class="readonly-input highlight"/>
+      </div>
+      <button class="btn-trade" id="trade-btn" onclick="submitTrade()">
+        Execută Tranzacție
+      </button>
+      <div id="trade-msg" class="trade-msg"></div>
+    </div>
+
+    <!-- Istoric -->
+    <div class="trade-history-card">
+      <h3>Istoricul Tranzacțiilor</h3>
+      <div id="trade-history">
+        <p class="empty-msg">Nicio tranzacție încă.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ȘTIRI -->
+<section id="news" class="section news-section">
+  <h2 class="section-title">Știri Cripto</h2>
+  <div class="news-controls">
+    <button class="btn-news-load" onclick="fetchNews()">⟳ Încarcă Știri</button>
+    <span id="news-status" class="news-status"></span>
+  </div>
+  <div id="news-grid" class="news-grid">
+    <p class="empty-msg">Apasă butonul pentru a încărca știrile.</p>
+  </div>
+</section>
+
+<!-- GRAFIC SIMPLU -->
+<section class="section chart-section">
+  <h2 class="section-title">Grafic Preț BTC (simulat)</h2>
+  <div class="chart-controls">
+    <button class="chart-btn active" onclick="setChartInterval('1h', this)">1H</button>
+    <button class="chart-btn" onclick="setChartInterval('4h', this)">4H</button>
+    <button class="chart-btn" onclick="setChartInterval('1d', this)">1D</button>
+  </div>
+  <canvas id="priceChart" width="900" height="280"></canvas>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>⬡ CryptoNova &copy; 2025 — Lucrare de Laborator Web | AJAX + PHP + JS</p>
+  <p class="footer-sub">Datele sunt furnizate de CoinGecko API (public)</p>
+</footer>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
